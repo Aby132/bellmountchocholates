@@ -11,10 +11,16 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="styles.css">
+    <link rel="icon" type="image/png" href="assets/favicon.png">
+    <link rel="shortcut icon" type="image/png" href="assets/favicon.png">
+    <meta property="og:image" content="assets/favicon.png">
 </head>
 
 <body>
-    <?php include 'components/header.php'; ?>
+    <?php 
+    require_once 'db_connection.php';
+    include 'components/header.php'; 
+    ?>
 
     <main>
         <!-- Hero Section -->
@@ -26,9 +32,9 @@
                 <div class="floating-particle p3"></div>
             </div>
             <div class="container position-relative z-2">
-                <h1 class="hero__title display-3 fw-bold mb-3">Our <br><span class="highlight">Chocolates</span></h1>
+                <h1 class="hero__title display-3 fw-bold mb-3">Our <br><span class="highlight">Products</span></h1>
                 <p class="hero__subtitle lead text-cream opacity-75 mx-auto" style="max-width: 600px;">
-                    Natural pure chocolates.
+                    Natural pure cocoa products.
                 </p>
             </div>
         </section>
@@ -38,122 +44,79 @@
             <div class="container py-5">
                 
                 <!-- Filter Bar -->
-                <div class="d-flex justify-content-center gap-3 mb-5 flex-wrap">
-                    <button class="filter-btn active" data-filter="all">All</button>
-                    <button class="filter-btn" data-filter="dark">Dark</button>
-                    <button class="filter-btn" data-filter="milk">Milk</button>
-                    <button class="filter-btn" data-filter="white">White</button>
-                    <button class="filter-btn" data-filter="spicy">Exotic</button>
+                <div class="filter-section mb-5">
+                    <!-- Mobile Toggle -->
+                    <button class="btn btn-custom w-100 d-lg-none mb-3 d-flex justify-content-between align-items-center" type="button" data-bs-toggle="collapse" data-bs-target="#filterContainer" aria-expanded="false" aria-controls="filterContainer">
+                        <span>Filter Categories</span>
+                        <i class="bi bi-funnel"></i>
+                    </button>
+
+                    <!-- Filter Container -->
+                    <div class="collapse d-lg-block" id="filterContainer">
+                        <div class="d-flex justify-content-center gap-3 flex-wrap">
+                            <button class="filter-btn active" data-filter="all">All</button>
+                            <?php
+                            // Fetch Categories dynamically
+                            $cat_res = $conn->query("SELECT * FROM categories ORDER BY id ASC");
+                            while($cat = $cat_res->fetch_assoc()):
+                            ?>
+                                <button class="filter-btn" data-filter="<?php echo htmlspecialchars($cat['slug']); ?>"><?php echo htmlspecialchars($cat['name']); ?></button>
+                            <?php endwhile; ?>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Product Grid -->
-                <!-- Note: Using Bootstrap Grid with responsive columns -->
                 <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                    <?php
+                    // Fetch Products with Category Details
+                    $result = $conn->query("SELECT p.*, c.name as cat_name, c.slug as cat_slug FROM products p LEFT JOIN categories c ON p.category_id = c.id ORDER BY p.id ASC");
                     
-                    <!-- Product 1: Dark -->
-                    <div class="col product-item" data-category="dark">
-                        <div class="card h-100 card-glass border-0 position-relative overflow-hidden group">
-                            <span class="product-badge">Best Seller</span>
-                            <div class="card-img-top d-flex align-items-center justify-content-center p-4" style="height: 300px; background: rgba(255,255,255,0.02);">
-                                <img src="assets/product-dark.png" alt="Midnight Noir" class="img-fluid" style="max-height: 220px; transition: transform 0.5s ease;">
-                            </div>
-                            <div class="card-body text-center p-4">
-                                <h3 class="text-white h4 mb-2 font-heading">Midnight Noir</h3>
-                                <p class="text-white-50 small mb-4">85% Cocoa. Intense, earthy, and profoundly satisfying.</p>
-                                <div class="d-flex align-items-center justify-content-between mt-auto">
-                                    <span class="product-price">$15.00</span>
-                                    <button class="btn btn-custom btn-sm rounded-pill px-4"><i class="bi bi-cart-plus me-2"></i>Add</button>
+                    if ($result->num_rows > 0) {
+                        while($row = $result->fetch_assoc()):
+                            // Fallback if category_id matches nothing (shouldn't happen with FK)
+                            $cat_slug = $row['cat_slug'] ? $row['cat_slug'] : $row['category'];
+                            $cat_name = $row['cat_name'] ? $row['cat_name'] : ucfirst($row['category']);
+
+                            // Determine Badge (Visuals)
+                            $badge = '';
+                            if ($cat_slug == 'dark') $badge = 'Best Seller';
+                            if ($cat_slug == 'white') $badge = 'New';
+                            if ($cat_slug == 'spicy') $badge = 'Exotic';
+                    ?>
+                    
+                    <div class="col product-item" data-category="<?php echo htmlspecialchars($cat_slug); ?>">
+                        <a href="product.php?id=<?php echo $row['id']; ?>" class="text-decoration-none">
+                            <div class="card h-100 card-glass border-0 position-relative overflow-hidden group">
+                                <?php if($badge): ?>
+                                    <span class="product-badge" style="<?php echo ($badge == 'New') ? 'background: #f0f0f0; color: #333;' : ''; ?>"><?php echo $badge; ?></span>
+                                <?php endif; ?>
+                                <div class="card-img-top d-flex align-items-center justify-content-center p-4" style="height: 300px; background: rgba(255,255,255,0.02);">
+                                    <img src="<?php echo htmlspecialchars($row['image_url']); ?>" alt="<?php echo htmlspecialchars($row['name']); ?>" class="img-fluid" style="max-height: 220px; transition: transform 0.5s ease;">
+                                </div>
+                                <div class="card-body text-center p-4">
+                                    <div class="mb-2">
+                                        <span class="badge border border-warning text-warning bg-transparent fw-normal" style="font-size: 0.7rem; letter-spacing: 1px;"><?php echo htmlspecialchars(strtoupper($cat_name)); ?></span>
+                                    </div>
+                                    <h3 class="text-white h4 mb-2 font-heading"><?php echo htmlspecialchars($row['name']); ?></h3>
+                                    <p class="text-white-50 small mb-4"><?php echo substr(htmlspecialchars($row['description']), 0, 60) . '...'; ?></p>
+                                    <div class="d-flex align-items-center justify-content-between mt-auto">
+                                        <span class="product-price">Rs. <?php echo number_format($row['price'], 2); ?></span>
+                                        <button class="btn btn-custom btn-sm rounded-pill px-4"><i class="bi bi-cart-plus me-2"></i>View</button>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
+                        </a>
                     </div>
 
-                    <!-- Product 2: Milk -->
-                    <div class="col product-item" data-category="milk">
-                        <div class="card h-100 card-glass border-0 position-relative overflow-hidden group">
-                            <div class="card-img-top d-flex align-items-center justify-content-center p-4" style="height: 300px; background: rgba(255,255,255,0.02);">
-                                <img src="assets/product-milk.png" alt="Creamy Silk" class="img-fluid" style="max-height: 220px; transition: transform 0.5s ease;">
-                            </div>
-                            <div class="card-body text-center p-4">
-                                <h3 class="text-white h4 mb-2 font-heading">Creamy Silk</h3>
-                                <p class="text-white-50 small mb-4">Velvety smooth milk chocolate that melts effortlessly.</p>
-                                <div class="d-flex align-items-center justify-content-between mt-auto">
-                                    <span class="product-price">$12.00</span>
-                                    <button class="btn btn-custom btn-sm rounded-pill px-4"><i class="bi bi-cart-plus me-2"></i>Add</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                    <?php 
+                        endwhile; 
+                    } else {
+                        echo '<div class="col-12 text-center text-white-50"><p>No products found.</p></div>';
+                    }
+                    ?>
+                </div>    
 
-                    <!-- Product 3: White -->
-                    <div class="col product-item" data-category="white">
-                        <div class="card h-100 card-glass border-0 position-relative overflow-hidden group">
-                            <span class="product-badge" style="background: #f0f0f0; color: #333;">New</span>
-                            <div class="card-img-top d-flex align-items-center justify-content-center p-4" style="height: 300px; background: rgba(255,255,255,0.02);">
-                                <img src="assets/product-white.png" alt="Ivory Velvet" class="img-fluid" style="max-height: 220px; transition: transform 0.5s ease;">
-                            </div>
-                            <div class="card-body text-center p-4">
-                                <h3 class="text-white h4 mb-2 font-heading">Ivory Velvet</h3>
-                                <p class="text-white-50 small mb-4">Pristine ivory cocoa butter with Madagascar vanilla.</p>
-                                <div class="d-flex align-items-center justify-content-between mt-auto">
-                                    <span class="product-price">$12.00</span>
-                                    <button class="btn btn-custom btn-sm rounded-pill px-4"><i class="bi bi-cart-plus me-2"></i>Add</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Product 4: Spicy -->
-                    <div class="col product-item" data-category="spicy">
-                        <div class="card h-100 card-glass border-0 position-relative overflow-hidden group">
-                            <div class="card-img-top d-flex align-items-center justify-content-center p-4" style="height: 300px; background: rgba(255,255,255,0.02);">
-                                <img src="assets/product-spicy.png" alt="Spicy Truffle" class="img-fluid" style="max-height: 220px; transition: transform 0.5s ease;">
-                            </div>
-                            <div class="card-body text-center p-4">
-                                <h3 class="text-white h4 mb-2 font-heading">Spicy Truffle</h3>
-                                <p class="text-white-50 small mb-4">Dark chocolate infused with chili. A slow burn.</p>
-                                <div class="d-flex align-items-center justify-content-between mt-auto">
-                                    <span class="product-price">$14.00</span>
-                                    <button class="btn btn-custom btn-sm rounded-pill px-4"><i class="bi bi-cart-plus me-2"></i>Add</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                     <!-- Product 5: Gift Set -->
-                     <div class="col product-item" data-category="dark">
-                        <div class="card h-100 card-glass border-0 position-relative overflow-hidden group">
-                            <div class="card-img-top d-flex align-items-center justify-content-center p-4" style="height: 300px; background: rgba(255,255,255,0.02);">
-                                <img src="assets/product-dark.png" alt="Eclipse Gift Box" class="img-fluid" style="max-height: 220px; filter: hue-rotate(15deg); transition: transform 0.5s ease;">
-                            </div>
-                            <div class="card-body text-center p-4">
-                                <h3 class="text-white h4 mb-2 font-heading">Eclipse Gift Box</h3>
-                                <p class="text-white-50 small mb-4">A curated selection of our finest dark roasts.</p>
-                                <div class="d-flex align-items-center justify-content-between mt-auto">
-                                    <span class="product-price">$45.00</span>
-                                    <button class="btn btn-custom btn-sm rounded-pill px-4"><i class="bi bi-cart-plus me-2"></i>Add</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Product 6: Truffles -->
-                    <div class="col product-item" data-category="milk">
-                        <div class="card h-100 card-glass border-0 position-relative overflow-hidden group">
-                            <div class="card-img-top d-flex align-items-center justify-content-center p-4" style="height: 300px; background: rgba(255,255,255,0.02);">
-                                <img src="assets/product-milk.png" alt="Hazelnut Drift" class="img-fluid" style="max-height: 220px; transform: scale(0.9); transition: transform 0.5s ease;">
-                            </div>
-                            <div class="card-body text-center p-4">
-                                <h3 class="text-white h4 mb-2 font-heading">Hazelnut Drift</h3>
-                                <p class="text-white-50 small mb-4">Whole roasted hazelnuts in creamy milk chocolate.</p>
-                                <div class="d-flex align-items-center justify-content-between mt-auto">
-                                    <span class="product-price">$18.00</span>
-                                    <button class="btn btn-custom btn-sm rounded-pill px-4"><i class="bi bi-cart-plus me-2"></i>Add</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
             </div>
         </section>
     </main>

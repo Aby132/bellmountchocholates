@@ -12,12 +12,15 @@
     --transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
 }
 
+html,
 body {
     background-color: var(--color-cocoa-dark);
     color: var(--color-cream);
     font-family: var(--font-body);
     overflow-x: hidden;
     line-height: 1.6;
+    width: 100%;
+    position: relative;
 }
 
 /* Typography Overrides */
@@ -129,6 +132,80 @@ a {
     }
 }
 
+/* Ingredient Pills */
+.ingredient-pill {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    color: rgba(255, 253, 208, 0.8);
+    padding: 0.5rem 1rem;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.ingredient-pill:hover {
+    background: rgba(212, 175, 55, 0.1);
+    border-color: var(--color-gold);
+    color: var(--color-gold);
+    transform: translateY(-2px);
+}
+
+.ingredient-pill i {
+    color: var(--color-gold);
+}
+
+.btn-solid-gold {
+    background: var(--color-gold);
+    color: var(--color-cocoa-dark);
+    border: 1px solid var(--color-gold);
+    padding: 0.75rem 2rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-weight: 700;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+}
+
+.btn-solid-gold:hover {
+    background: #c5a028;
+    /* Slightly darker gold */
+    color: #000;
+    box-shadow: 0 0 25px rgba(212, 175, 55, 0.6);
+    transform: translateY(-2px);
+}
+
+/* Product Actions Responsive Layout */
+.product-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+}
+
+@media (max-width: 576px) {
+    .product-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .quantity-controller {
+        justify-content: space-between;
+        width: 100%;
+        margin-right: 0 !important;
+        margin-bottom: 1rem;
+        padding: 0.5rem 1rem !important;
+    }
+
+    .product-actions .btn {
+        width: 100%;
+    }
+}
+
 /* Premium Contact Page Styles */
 .bg-gradient-chocolate {
     background: radial-gradient(circle at center, #2e1d1a 0%, var(--color-cocoa-dark) 100%);
@@ -174,23 +251,58 @@ a {
 }
 
 /* Product Page Styles */
+/* Premium Filter Buttons */
 .filter-btn {
-    background: transparent;
-    border: 1px solid rgba(212, 175, 55, 0.3);
-    color: var(--color-gold);
-    padding: 0.5rem 1.5rem;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    color: rgba(255, 253, 208, 0.7);
+    padding: 0.6rem 2rem;
     border-radius: 50px;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     text-transform: uppercase;
-    letter-spacing: 1px;
-    transition: all 0.3s ease;
+    letter-spacing: 2px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    font-weight: 500;
+    position: relative;
+    overflow: hidden;
 }
 
-.filter-btn:hover,
+.filter-btn:hover {
+    background: rgba(212, 175, 55, 0.1);
+    border-color: var(--color-gold);
+    color: var(--color-gold);
+    transform: translateY(-2px);
+}
+
 .filter-btn.active {
-    background: var(--color-gold);
+    background: linear-gradient(135deg, var(--color-gold), #b8860b);
+    border-color: var(--color-gold);
     color: #1a0f0d;
-    box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+    box-shadow: 0 0 20px rgba(212, 175, 55, 0.4);
+    font-weight: 700;
+}
+
+/* Mobile Filter Layout */
+@media (max-width: 991px) {
+    #filterContainer .d-flex {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.8rem !important;
+        background: rgba(255, 255, 255, 0.03);
+        padding: 1.5rem;
+        border-radius: 10px;
+        border: 1px solid rgba(212, 175, 55, 0.1);
+        margin-top: 10px;
+    }
+
+    .filter-btn {
+        width: 100%;
+        text-align: center;
+        background: rgba(255, 255, 255, 0.05);
+        /* Ensure visibility */
+    }
 }
 
 .product-price {
@@ -900,4 +1012,234 @@ a {
         padding: 0.8rem 1.5rem;
         font-size: 0.9rem;
     }
+}
+
+/* Auth Redesign */
+.auth-glass-card {
+    background: rgba(26, 15, 13, 0.6);
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    padding: 3rem 2rem;
+    border-radius: 20px;
+    position: relative;
+    overflow: hidden;
+    animation: fadeInUp 0.8s ease-out;
+}
+
+.auth-glass-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(212, 175, 55, 0.05) 0%, transparent 60%);
+    animation: rotate 20s linear infinite;
+    z-index: -1;
+}
+
+@keyframes rotate {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* Bottom Border Only Inputs */
+.floating-input,
+.form-control {
+    background-color: transparent !important;
+    background: transparent !important;
+    border: none !important;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.5) !important;
+    border-radius: 0 !important;
+    color: #fff !important;
+    box-shadow: none !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+}
+
+.floating-input:focus,
+.form-control:focus {
+    background-color: transparent !important;
+    background: transparent !important;
+    border-bottom: 2px solid var(--color-gold) !important;
+    box-shadow: none !important;
+    color: #fff !important;
+}
+
+/* Fix Autofill to be consistent */
+/* Fix Autocomplete/Autofill White Background */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px #0d0d0d inset !important;
+    -webkit-text-fill-color: white !important;
+    transition: background-color 5000s ease-in-out 0s;
+    background-color: transparent !important;
+}
+
+/* Validation Styles */
+.is-valid {
+    border-color: #198754 !important;
+    /* Bootstrap success green */
+}
+
+.is-invalid {
+    border-color: #dc3545 !important;
+    /* Bootstrap danger red */
+}
+
+/* Fix Floating Label White Background */
+.form-floating>label {
+    background-color: transparent !important;
+    color: rgba(255, 255, 255, 0.5) !important;
+    padding-left: 0 !important;
+    /* Align with bottom border input */
+}
+
+.form-floating>label::after {
+    background-color: transparent !important;
+}
+
+/* Ensure label stays transparent when floating */
+.form-floating>.form-control:focus~label,
+.form-floating>.form-control:not(:placeholder-shown)~label {
+    background-color: transparent !important;
+    color: var(--color-gold) !important;
+    opacity: 1;
+}
+
+/* Password Toggle Eye Icon */
+.password-wrapper {
+    position: relative;
+}
+
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 0px;
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: rgba(255, 255, 255, 0.5);
+    z-index: 10;
+    border: none;
+    background: transparent;
+    padding: 5px;
+}
+
+.password-toggle:hover {
+    color: var(--color-gold);
+}
+
+.invalid-feedback {
+    display: none;
+    width: 100%;
+    margin-top: 0.25rem;
+    font-size: 0.875em;
+    color: #dc3545;
+}
+
+.is-invalid~.invalid-feedback {
+    display: block;
+}
+
+/* Password Strength Meter */
+.password-strength-meter {
+    height: 5px;
+    background-color: rgba(255, 255, 255, 0.1);
+    border-radius: 2px;
+    margin-top: 8px;
+    margin-bottom: 12px;
+    overflow: hidden;
+    position: relative;
+    display: none;
+    /* Hidden by default until typing */
+}
+
+.password-strength-meter-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 2px;
+    transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+.strength-weak {
+    background-color: #dc3545;
+}
+
+.strength-medium {
+    background-color: #ffc107;
+}
+
+.strength-strong {
+    background-color: #198754;
+}
+
+.strength-very-strong {
+    background-color: #0d6efd;
+}
+
+.password-requirements {
+    font-size: 0.75rem;
+    color: rgba(255, 255, 255, 0.5);
+    margin-top: 5px;
+    list-style: none;
+    padding-left: 0;
+    display: none;
+}
+
+.password-requirements li {
+    margin-bottom: 2px;
+}
+
+.password-requirements li.valid {
+    color: #198754;
+}
+
+.password-requirements li.invalid {
+    color: #dc3545;
+    /* or keep generic white-50 */
+}
+
+.password-requirements li i {
+    margin-right: 5px;
+}
+
+/* Ensure focus doesn't add white background */
+.form-control:focus {
+    background-color: transparent !important;
+    box-shadow: none !important;
+    border-color: #D4AF37 !important;
+    color: #fff !important;
+}
+
+.form-floating label {
+    color: rgba(255, 255, 255, 0.7) !important;
+    background: transparent !important;
+}
+
+.form-floating>.form-control:focus~label,
+.form-floating>.form-control:not(:placeholder-shown)~label {
+    color: var(--color-gold) !important;
+    background: transparent !important;
+    opacity: 1;
 }

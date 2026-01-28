@@ -30,9 +30,10 @@
 
             <!-- Social -->
             <div class="col-lg-3 col-md-6">
-                <h5 class="text-gold mb-3 h6 text-uppercase" style="letter-spacing: 1px;">Folow Us</h5>
+                <h5 class="text-gold mb-3 h6 text-uppercase" style="letter-spacing: 1px;">Follow Us</h5>
                 <div class="d-flex gap-3">
-                    <a href="#" class="text-gold fs-5"><i class="fab fa-instagram"></i> Instagram</a>
+                    <a href="https://www.instagram.com/bellmount_chocolates?igsh=MWZnNDN2ZXBvNTRseA==" target="_blank" class="text-gold text-decoration-none small hover-opacity-100 border-bottom border-transparent hover-border-gold transition-all"><i class="bi bi-instagram me-1"></i>Instagram</a>
+                    <a href="https://www.facebook.com/share/1AND61skcf/" target="_blank" class="text-gold text-decoration-none small hover-opacity-100 border-bottom border-transparent hover-border-gold transition-all"><i class="bi bi-facebook me-1"></i>Facebook</a>
                 </div>
             </div>
         </div>

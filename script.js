@@ -14,6 +14,8 @@ function initParallax() {
     const heroSection = document.querySelector('.hero');
     const parallaxElements = document.querySelectorAll('[data-parallax]');
 
+    if (!heroSection) return;
+
     heroSection.addEventListener('mousemove', (e) => {
         const x = (window.innerWidth - e.pageX * 2) / 100;
         const y = (window.innerHeight - e.pageY * 2) / 100;

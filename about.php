@@ -1,3 +1,4 @@
+<?php session_start(); ?>
 <!DOCTYPE html>
 <html lang="en">
 
@@ -11,6 +12,7 @@
         href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap"
         rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="styles.css">
     <style>
         /* Specific styles for about page */
@@ -76,6 +78,10 @@
 
 
     </style>
+
+    <link rel="icon" type="image/png" href="assets/new_logo.png">
+    <link rel="shortcut icon" type="image/png" href="assets/new_logo.png">
+    <meta property="og:image" content="assets/new_logo.png">
 </head>
 
 <body>
@@ -98,16 +104,13 @@
             <div class="container">
                 <div class="split-layout">
                     <div class="text-content">
-                        <h2>Rooted in Authenticity</h2>
-                        <p>Bell Mount Chocolates is crafted from <span class="highlight-text">100% pure chocolate
-                                ingredients</span>, sourced directly from local farmers to ensure freshness, quality,
-                            and sustainability. Every product is made using only natural ingredients, preserving the
-                            true taste and richness of real chocolate.</p>
-                        <p>We source the finest cocoa from the best farms on Earth to
-                            bring you a chocolate experience that embodies perfection.</p>
+                        <h2>Our Beginning</h2>
+                        <p>Bell Mount Chocolates is a <span class="highlight-text">100% pure cocoa based product brand</span> founded in 2023 with a simple yet powerful vision: to create real products using natural ingredients, sourced directly from local cocoa farmers.</p>
+                        <p>What started as a small company driven by passion for authentic cocoa and ethical sourcing has grown into a trusted name for preservative-free, handmade cocoa products. From day one, Bell Mount Chocolates has focused on quality over quantity, ensuring every product reflects the richness of pure cocoa and traditional craftsmanship.</p>
+                        <p>In 2023, we began by collecting fresh cocoa beans directly from local farmers, supporting rural communities and promoting sustainable production. Instead of relying on processed inputs, we chose <span class="highlight-text">natural cocoa, natural sweeteners, and pure ingredients</span>—keeping our products chemical-free.</p>
                     </div>
                     <div class="about-visual" data-parallax="0.1">
-                        <img src="assets/about_cocoa_floating.png" alt="Cocoa Beans">
+                        <img src="assets/farmer_hands.png" alt="Farmer holding cocoa pods">
                     </div>
                 </div>
             </div>
@@ -117,26 +120,60 @@
             <div class="container">
                 <div class="split-layout">
                     <div class="about-visual" data-parallax="-0.1">
-                        <img src="assets/about_liquid_gold_chocolate.png" alt="Liquid Gold Chocolate">
+                        <img src="assets/making_chocolate.png" alt="Artisanal Chocolate Making">
                     </div>
                     <div class="text-content">
-                        <h2>Uncompromised Quality</h2>
-                        <p>We believe in purity and transparency—<span class="highlight-text">no preservatives, no
-                                artificial additives, and no compromises</span>. By working closely with local farming
-                            communities, Bell Mount Chocolates supports ethical sourcing while delivering chocolate in
-                            its most authentic form.</p>
-                        <p>The result is a chocolate experience that is rich, wholesome, and genuinely natural,
-                            celebrating the essence of pure cocoa and traditional craftsmanship.</p>
-                        <p>Our unique conching process ensures a texture so smooth, it melts before it even
-                            touches your tongue.</p>
+                        <h2>What Makes Us Different</h2>
+                        <ul class="list-unstyled mt-4" style="font-size: 1.1rem; color: #ddd;">
+                            <li class="mb-3"><i class="bi bi-check2-circle text-gold me-2"></i> 100% pure cocoa based ingredients</li>
+                            <li class="mb-3"><i class="bi bi-check2-circle text-gold me-2"></i> Direct sourcing from local cocoa farmers</li>
+                            <li class="mb-3"><i class="bi bi-check2-circle text-gold me-2"></i> No preservatives or artificial additives</li>
+                            <li class="mb-3"><i class="bi bi-check2-circle text-gold me-2"></i> Natural, clean, and authentic flavors</li>
+                            <li class="mb-3"><i class="bi bi-check2-circle text-gold me-2"></i> Handcrafted products made with care</li>
+                        </ul>
+                        <p class="mt-4">We believe that real cocoa products don’t need shortcuts. By avoiding preservatives and synthetic flavoring agents, we preserve the true taste of cocoa and deliver a healthier, more genuine experience.</p>
                     </div>
                 </div>
             </div>
         </section>
 
-        <section class="contact">
+        <section class="about-section position-relative" style="background: url('assets/cocoa_farm.png') no-repeat center center/cover;">
+            <div class="position-absolute top-0 start-0 w-100 h-100 bg-black opacity-75"></div>
+            <div class="container position-relative z-2 text-center">
+                <div class="row justify-content-center">
+                    <div class="col-lg-8">
+                        <h2 class="mb-5">Our Mission & Vision</h2>
+                        <div class="row gy-5 gx-lg-5 text-start">
+                            <div class="col-md-6">
+                                <div class="p-4 card-glass h-100">
+                                    <h3 class="h4 text-gold mb-3">Mission</h3>
+                                    <p class="text-white-50">To create pure, natural, preservative-free cocoa products while empowering local cocoa farmers and promoting sustainable manufacturing.</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-4 card-glass h-100">
+                                    <h3 class="h4 text-gold mb-3">Vision</h3>
+                                    <p class="text-white-50">To become a leading natural brand known for authentic taste, ethical sourcing, and uncompromising quality, while staying rooted in our origins.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-5 pt-4">
+                            <h3 class="h4 text-gold mb-4">Our Journey is Powered By</h3>
+                            <div class="d-flex justify-content-center gap-4 flex-wrap">
+                                <span class="badge border border-warning text-gold p-3 rounded-pill fw-normal">Support from Local Farmers</span>
+                                <span class="badge border border-warning text-gold p-3 rounded-pill fw-normal">Love from Enthusiasts</span>
+                                <span class="badge border border-warning text-gold p-3 rounded-pill fw-normal">Commitment to Clean-Label</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="contact py-5">
             <div class="container contact__container">
-                <h2 class="section-title">Taste the Difference</h2>
+                <h2 class="section-title">Experience the Purity</h2>
                 <a href="products.php" class="btn btn--glow">Shop Collection</a>
             </div>
         </section>

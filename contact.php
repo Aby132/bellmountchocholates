@@ -1,3 +1,4 @@
+<?php session_start(); ?>
 <!DOCTYPE html>
 <html lang="en">
 
@@ -125,6 +126,10 @@
 
 
     </style>
+
+    <link rel="icon" type="image/png" href="assets/favicon.png">
+    <link rel="shortcut icon" type="image/png" href="assets/favicon.png">
+    <meta property="og:image" content="assets/favicon.png">
 </head>
 
 <body>
@@ -145,7 +150,7 @@
 
         <section class="contact-section py-5 bg-gradient-chocolate">
             <div class="container py-5">
-                <div class="row g-5 align-items-stretch">
+                <div class="row gy-5 gx-lg-5 align-items-stretch">
                     <!-- Left Column: Contact Info Card -->
                     <div class="col-lg-5">
                         <div class="h-100 p-5 rounded-4 card-glass position-relative">
@@ -194,8 +199,8 @@
                                 <div>
                                     <h5 class="text-white h6 mb-1 text-uppercase letter-spacing-1 font-heading">Socials</h5>
                                     <div class="d-flex gap-3">
-                                        <a href="#" class="text-gold text-decoration-none small hover-opacity-100 border-bottom border-transparent hover-border-gold transition-all"><i class="bi bi-instagram me-1"></i>Instagram</a>
-                                        <a href="#" class="text-gold text-decoration-none small hover-opacity-100 border-bottom border-transparent hover-border-gold transition-all"><i class="bi bi-facebook me-1"></i>Facebook</a>
+                                        <a href="https://www.instagram.com/bellmount_chocolates?igsh=MWZnNDN2ZXBvNTRseA==" target="_blank" class="text-gold text-decoration-none small hover-opacity-100 border-bottom border-transparent hover-border-gold transition-all"><i class="bi bi-instagram me-1"></i>Instagram</a>
+                                        <a href="https://www.facebook.com/share/1AND61skcf/" target="_blank" class="text-gold text-decoration-none small hover-opacity-100 border-bottom border-transparent hover-border-gold transition-all"><i class="bi bi-facebook me-1"></i>Facebook</a>
                                     </div>
                                 </div>
                             </div>
@@ -208,23 +213,32 @@
                             <h2 class="h3 text-gold mb-2 font-heading">Send us a Message</h2>
                             <p class="text-white-50 mb-5 small">We usually respond within 24 hours.</p>
                             
-                            <form class="contact-form">
+                            <div id="formResponse" class="mb-4"></div>
+                            
+                            <form id="contactForm" class="contact-form" novalidate>
                                 <div class="row">
                                     <div class="col-md-6 mb-4">
-                                        <input type="text" class="form-control input-premium" placeholder="Your Name" required>
+                                        <input type="text" name="name" class="form-control input-premium" placeholder="Your Name" required>
+                                        <div class="invalid-feedback text-warning small mt-1"><i class="bi bi-exclamation-circle me-1"></i>Please enter your name.</div>
                                     </div>
                                     <div class="col-md-6 mb-4">
-                                        <input type="email" class="form-control input-premium" placeholder="Your Email" required>
+                                        <input type="email" name="email" class="form-control input-premium" placeholder="Your Email" required>
+                                        <div class="invalid-feedback text-warning small mt-1"><i class="bi bi-exclamation-circle me-1"></i>Please enter a valid email.</div>
                                     </div>
                                 </div>
                                 <div class="mb-4">
-                                    <input type="text" class="form-control input-premium" placeholder="Subject" required>
+                                    <input type="text" name="subject" class="form-control input-premium" placeholder="Subject" required>
+                                    <div class="invalid-feedback text-warning small mt-1"><i class="bi bi-exclamation-circle me-1"></i>Please enter a subject.</div>
                                 </div>
                                 <div class="mb-5">
-                                    <textarea class="form-control input-premium" rows="4" placeholder="Your Message..." required style="resize: none;"></textarea>
+                                    <textarea name="message" class="form-control input-premium" rows="4" placeholder="Your Message..." required style="resize: none;"></textarea>
+                                    <div class="invalid-feedback text-warning small mt-1"><i class="bi bi-exclamation-circle me-1"></i>Please enter your message.</div>
                                 </div>
-                                <div class="text-end">
-                                    <button type="submit" class="btn btn-custom btn-glow px-5 py-3 rounded-0">SEND MESSAGE</button>
+                                <div class="text-end position-relative">
+                                    <button type="submit" id="submitBtn" class="btn btn-custom btn-glow px-5 py-3 rounded-0">
+                                        <span class="btn-text">SEND MESSAGE</span>
+                                        <span class="spinner-border spinner-border-sm text-gold ms-2 d-none" role="status" aria-hidden="true"></span>
+                                    </button>
                                 </div>
                             </form>
                         </div>
@@ -232,12 +246,77 @@
                 </div>
             </div>
         </section>
-    </main>
 
     <?php include 'components/footer.php'; ?>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
-    <script src="script.js"></script>
-</body>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const form = this;
+            const btn = document.getElementById('submitBtn');
+            const btnText = btn.querySelector('.btn-text');
+            const spinner = btn.querySelector('.spinner-border');
+            const responseDiv = document.getElementById('formResponse');
 
+            // Reset generic validation styles
+            form.classList.add('was-validated');
+
+            // Simple Validation Check
+            if (!form.checkValidity()) {
+                e.stopPropagation();
+                // Custom shake animation for button if invalid? (Optional)
+                return;
+            }
+
+            // UI Loading State
+            btn.disabled = true;
+            btnText.textContent = 'SENDING...';
+            spinner.classList.remove('d-none');
+            responseDiv.innerHTML = '';
+
+            const formData = new FormData(form);
+
+            fetch('send_mail.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    // Success Message
+                    responseDiv.innerHTML = `
+                        <div class="alert alert-success border-0 bg-success bg-opacity-10 text-success d-flex align-items-center" role="alert">
+                            <i class="bi bi-check-circle-fill me-2 fs-5"></i>
+                            <div>${data.message}</div>
+                        </div>`;
+                    form.reset();
+                    form.classList.remove('was-validated');
+                } else {
+                    // Error Message
+                    responseDiv.innerHTML = `
+                        <div class="alert alert-danger border-0 bg-danger bg-opacity-10 text-danger d-flex align-items-center" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
+                            <div>${data.message}</div>
+                        </div>`;
+                }
+            })
+            .catch(error => {
+                // Network Error
+                responseDiv.innerHTML = `
+                    <div class="alert alert-danger border-0 bg-danger bg-opacity-10 text-danger d-flex align-items-center" role="alert">
+                        <i class="bi bi-wifi-off me-2 fs-5"></i>
+                        <div>Network error. Please try again later.</div>
+                    </div>`;
+            })
+            .finally(() => {
+                // Reset Button
+                btn.disabled = false;
+                btnText.textContent = 'SEND MESSAGE';
+                spinner.classList.add('d-none');
+            });
+        });
+    </script>
+</body>
 </html>
