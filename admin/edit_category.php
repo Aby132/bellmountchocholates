@@ -23,8 +23,8 @@ $message = '';
 $messageType = '';
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $name = trim($_POST['name']);
-    $slug = strtolower(trim(preg_replace('/[^A-Za-z0-9-]+/', '-', $name)));
+    $name = trim($_POST['name'] ?? '');
+    $slug = strtolower(trim(preg_replace('/[^A-Za-z0-9-]+/', '-', $name) ?? ''));
 
     if (!empty($name)) {
         $update = $conn->prepare("UPDATE categories SET name = ?, slug = ? WHERE id = ?");

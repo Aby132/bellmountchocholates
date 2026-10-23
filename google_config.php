@@ -1,24 +1,23 @@
 <?php
 // Load Environment Variables
-require_once 'env_loader.php';
+require_once __DIR__ . '/env_loader.php';
 
 // Google Console Credentials
-define('GOOGLE_CLIENT_ID', getenv('GOOGLE_CLIENT_ID')); 
-define('GOOGLE_CLIENT_SECRET', getenv('GOOGLE_CLIENT_SECRET')); 
+define('GOOGLE_CLIENT_ID', (string)(getenv('GOOGLE_CLIENT_ID') ?: '')); 
+define('GOOGLE_CLIENT_SECRET', (string)(getenv('GOOGLE_CLIENT_SECRET') ?: '')); 
 
 // Dynamic Redirect URI based on Host
-$protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http";
-$host = $_SERVER['HTTP_HOST'];
+$protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') ? "https" : "http";
+$host = $_SERVER['HTTP_HOST'] ?? 'localhost';
 
 if ($host === 'bellmountchocolates.in' || $host === 'www.bellmountchocolates.in') {
     define('GOOGLE_REDIRECT_URI', $protocol . '://' . $host . '/google_callback.php');
 } else {
-    // Localhost or other environments
-    define('GOOGLE_REDIRECT_URI', getenv('GOOGLE_REDIRECT_URI')); 
+    define('GOOGLE_REDIRECT_URI', (string)(getenv('GOOGLE_REDIRECT_URI') ?: 'http://localhost/bellmount/google_callback.php')); 
 } 
 
 // Google OAuth URL
-function getGoogleLoginUrl() {
+function getGoogleLoginUrl(): string {
     $params = [
         'response_type' => 'code',
         'client_id' => GOOGLE_CLIENT_ID,
@@ -29,4 +28,3 @@ function getGoogleLoginUrl() {
     ];
     return 'https://accounts.google.com/o/oauth2/auth?' . http_build_query($params);
 }
-?>

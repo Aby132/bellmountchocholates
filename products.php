@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Our Collection | Bell Mount Chocolates</title>
+    <link rel="canonical" href="http://bellmountchocolates.in/products.php" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
@@ -75,8 +76,8 @@
                     if ($result->num_rows > 0) {
                         while($row = $result->fetch_assoc()):
                             // Fallback if category_id matches nothing (shouldn't happen with FK)
-                            $cat_slug = $row['cat_slug'] ? $row['cat_slug'] : $row['category'];
-                            $cat_name = $row['cat_name'] ? $row['cat_name'] : ucfirst($row['category']);
+                            $cat_slug = !empty($row['cat_slug']) ? $row['cat_slug'] : ($row['category'] ?? '');
+                            $cat_name = !empty($row['cat_name']) ? $row['cat_name'] : ucfirst((string)($row['category'] ?? ''));
 
                             // Determine Badge (Visuals)
                             $badge = '';
@@ -96,12 +97,12 @@
                                 </div>
                                 <div class="card-body text-center p-4">
                                     <div class="mb-2">
-                                        <span class="badge border border-warning text-warning bg-transparent fw-normal" style="font-size: 0.7rem; letter-spacing: 1px;"><?php echo htmlspecialchars(strtoupper($cat_name)); ?></span>
+                                        <span class="badge border border-warning text-warning bg-transparent fw-normal" style="font-size: 0.7rem; letter-spacing: 1px;"><?php echo htmlspecialchars(strtoupper((string)$cat_name), ENT_QUOTES, 'UTF-8'); ?></span>
                                     </div>
                                     <h3 class="text-white h4 mb-2 font-heading"><?php echo htmlspecialchars($row['name']); ?></h3>
-                                    <p class="text-white-50 small mb-4"><?php echo substr(htmlspecialchars($row['description']), 0, 60) . '...'; ?></p>
+                                    <p class="text-white-50 small mb-4"><?php echo mb_substr(htmlspecialchars((string)($row['description'] ?? ''), ENT_QUOTES, 'UTF-8'), 0, 60) . '...'; ?></p>
                                     <div class="d-flex align-items-center justify-content-between mt-auto">
-                                        <span class="product-price">Rs. <?php echo number_format($row['price'], 2); ?></span>
+                                        <span class="product-price">Rs. <?php echo number_format((float)($row['price'] ?? 0), 2); ?></span>
                                         <button class="btn btn-custom btn-sm rounded-pill px-4"><i class="bi bi-cart-plus me-2"></i>View</button>
                                     </div>
                                 </div>

@@ -44,7 +44,7 @@
                         $stmt->execute();
                         $result = $stmt->get_result();
                         if ($row = $result->fetch_assoc()) {
-                            $cartCount = $row['total'] ? $row['total'] : 0;
+                            $cartCount = (int)($row['total'] ?? 0);
                         }
                         $stmt->close();
                     }
@@ -63,7 +63,7 @@
 
                     <?php
                     if (isset($_SESSION['user_name'])): 
-                        $displayName = htmlspecialchars($_SESSION['user_name']);
+                        $displayName = htmlspecialchars((string)($_SESSION['user_name'] ?? ''), ENT_QUOTES, 'UTF-8');
                     ?>
                         <div class="dropdown">
                             <button class="btn btn-sm btn-light rounded-pill px-4 text-dark fw-bold dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="background: #D4AF37; border: none;">

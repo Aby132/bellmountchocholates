@@ -28,7 +28,7 @@ if (!$product) {
 // Parse Ingredients
 $ingredients_list = [];
 if (!empty($product['ingredients'])) {
-    $ingredients_list = array_map('trim', explode(',', $product['ingredients']));
+    $ingredients_list = array_map('trim', explode(',', (string)($product['ingredients'] ?? '')));
 }
 
 // Determine Badge
@@ -44,7 +44,8 @@ if ($product['category'] == 'spicy') $badge = 'Exotic';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo $product['name']; ?> | Bell Mount Chocolates</title>
+    <title><?php echo htmlspecialchars((string)($product['name'] ?? ''), ENT_QUOTES, 'UTF-8'); ?> | Bell Mount Chocolates</title>
+    <link rel="canonical" href="http://bellmountchocolates.in/product.php?id=<?php echo $product['id']; ?>" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
@@ -89,8 +90,8 @@ if ($product['category'] == 'spicy') $badge = 'Exotic';
                 <div class="col-lg-6">
                     <h1 class="display-4 fw-bold text-gold mb-2"><?php echo htmlspecialchars($product['name']); ?></h1>
                     <div class="d-flex align-items-center gap-3 mb-4">
-                        <span class="h2 text-white mb-0">Rs. <?php echo number_format($product['price'], 2); ?></span>
-                        <span class="text-white-50">/ <?php echo htmlspecialchars($product['weight']); ?></span>
+                        <span class="h2 text-white mb-0">Rs. <?php echo number_format((float)($product['price'] ?? 0), 2); ?></span>
+                        <span class="text-white-50">/ <?php echo htmlspecialchars((string)($product['weight'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></span>
                     </div>
 
                     <p class="lead text-white-50 mb-5" style="font-weight: 300;"><?php echo $product['description']; ?></p>
@@ -119,10 +120,6 @@ if ($product['category'] == 'spicy') $badge = 'Exotic';
                             </button>
                         </div>
                         
-                        <!-- Shipping Notice -->
-                        <div class="mt-3 text-white-50 small">
-                            <i class="bi bi-truck text-gold me-2"></i>Free Shipping on orders above Rs. 500
-                        </div>
                         
                         <!-- Custom Weight Notice -->
                         <div class="mt-2 text-white-50 small">
@@ -169,14 +166,11 @@ if ($product['category'] == 'spicy') $badge = 'Exotic';
                 
                 const itemTotal = price * qty;
                 let shipping = 100;
-                if (itemTotal > 500) {  // Updated Threshold
-                    shipping = 0;
-                }
                 const finalTotal = (itemTotal + shipping).toFixed(2);
                 
                 let message = `Hello Bell Mount, I would like to buy:%0a%0a• ${name} [${weight}] (x${qty}) - Rs. ${itemTotal.toFixed(2)}`;
                 message += `%0a%0aItem Total: Rs. ${itemTotal.toFixed(2)}`;
-                message += `%0aShipping: ${shipping === 0 ? 'Free' : 'Rs. 100'}`;
+                message += `%0aShipping: Rs. ${shipping}`;
                 message += `%0a*Grand Total: Rs. ${finalTotal}*`;
                 
                 message += `%0a%0a*Delivery Details:*%0a${addressDetails}`;

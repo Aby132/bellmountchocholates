@@ -8,6 +8,7 @@ require_once 'db_connection.php';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bell Mount Chocolates | Out of This World</title>
+    <link rel="canonical" href="http://bellmountchocolates.in/index.php" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link

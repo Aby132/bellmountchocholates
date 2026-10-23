@@ -1,7 +1,9 @@
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 ob_start();
-require 'db_connection.php';
+require __DIR__ . '/db_connection.php';
 ob_clean();
 
 header('Content-Type: application/json');
@@ -11,78 +13,84 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
-$user_id = $_SESSION['user_id'];
+$user_id = (int)$_SESSION['user_id'];
 $action = $_POST['action'] ?? '';
 
-if ($action === 'update_quantity') {
-    $cart_id = intval($_POST['cart_id']);
-    $change = intval($_POST['change']); // +1 or -1
+try {
+    if ($action === 'update_quantity') {
+        $cart_id = intval($_POST['cart_id'] ?? 0);
+        $change = intval($_POST['change'] ?? 0);
 
-    // Get current quantity
-    $stmt = $conn->prepare("SELECT quantity FROM cart WHERE id = ? AND user_id = ?");
-    $stmt->bind_param("ii", $cart_id, $user_id);
-    $stmt->execute();
-    $result = $stmt->get_result();
-    
-    if ($row = $result->fetch_assoc()) {
-        $new_qty = $row['quantity'] + $change;
-        if ($new_qty < 1) $new_qty = 1;
-
-        $update = $conn->prepare("UPDATE cart SET quantity = ? WHERE id = ?");
-        $update->bind_param("ii", $new_qty, $cart_id);
+        $stmt = $conn->prepare("SELECT quantity FROM cart WHERE id = ? AND user_id = ?");
+        $stmt->bind_param("ii", $cart_id, $user_id);
+        $stmt->execute();
+        $result = $stmt->get_result();
         
-        if ($update->execute()) {
-            // Recalculate Totals
-            $subtotal = calculateTotals($conn, $user_id);
-            $shipping = ($subtotal > 500) ? 0 : 100;
-            $total = $subtotal + $shipping;
+        if ($row = $result->fetch_assoc()) {
+            $new_qty = (int)$row['quantity'] + $change;
+            if ($new_qty < 1) $new_qty = 1;
+
+            $update = $conn->prepare("UPDATE cart SET quantity = ? WHERE id = ?");
+            $update->bind_param("ii", $new_qty, $cart_id);
             
+            if ($update->execute()) {
+                $subtotal = calculateTotals($conn, $user_id);
+                $shipping = 100; // Flat shipping - Free delivery removed
+                $total = $subtotal + $shipping;
+                
+                echo json_encode([
+                    'success' => true, 
+                    'new_quantity' => $new_qty,
+                    'subtotal' => number_format((float)$subtotal, 2),
+                    'shipping' => $shipping,
+                    'total' => number_format((float)$total, 2)
+                ]);
+            } else {
+                echo json_encode(['success' => false, 'message' => 'Update failed']);
+            }
+            $update->close();
+        } else {
+            echo json_encode(['success' => false, 'message' => 'Item not found']);
+        }
+        $stmt->close();
+    } elseif ($action === 'remove_item') {
+        $cart_id = intval($_POST['cart_id'] ?? 0);
+        $stmt = $conn->prepare("DELETE FROM cart WHERE id = ? AND user_id = ?");
+        $stmt->bind_param("ii", $cart_id, $user_id);
+        
+        if ($stmt->execute()) {
+            $subtotal = calculateTotals($conn, $user_id);
+            $shipping = 100; // Flat shipping - Free delivery removed
+            $total = $subtotal + $shipping;
             echo json_encode([
                 'success' => true, 
-                'new_quantity' => $new_qty,
-                'subtotal' => number_format($subtotal, 2),
+                'subtotal' => number_format((float)$subtotal, 2), 
                 'shipping' => $shipping,
-                'total' => number_format($total, 2)
+                'total' => number_format((float)$total, 2)
             ]);
         } else {
-            echo json_encode(['success' => false, 'message' => 'Update failed']);
+            echo json_encode(['success' => false, 'message' => 'Delete failed']);
         }
-    } else {
-        echo json_encode(['success' => false, 'message' => 'Item not found']);
-    }
-} elseif ($action === 'remove_item') {
-    $cart_id = intval($_POST['cart_id']);
-    $stmt = $conn->prepare("DELETE FROM cart WHERE id = ? AND user_id = ?");
-    $stmt->bind_param("ii", $cart_id, $user_id);
-    
-    if ($stmt->execute()) {
-        $subtotal = calculateTotals($conn, $user_id);
-        $shipping = ($subtotal > 500) ? 0 : 100;
-        $total = $subtotal + $shipping;
-        echo json_encode([
-            'success' => true, 
-            'subtotal' => number_format($subtotal, 2), 
-            'shipping' => $shipping,
-            'total' => number_format($total, 2)
-        ]);
-    } else {
-        echo json_encode(['success' => false, 'message' => 'Delete failed']);
-    }
+        $stmt->close();
 
-} elseif ($action === 'clear_cart') {
-    $stmt = $conn->prepare("DELETE FROM cart WHERE user_id = ?");
-    $stmt->bind_param("i", $user_id);
-    
-    if ($stmt->execute()) {
-        echo json_encode(['success' => true]);
+    } elseif ($action === 'clear_cart') {
+        $stmt = $conn->prepare("DELETE FROM cart WHERE user_id = ?");
+        $stmt->bind_param("i", $user_id);
+        
+        if ($stmt->execute()) {
+            echo json_encode(['success' => true]);
+        } else {
+            echo json_encode(['success' => false, 'message' => 'Clear failed']);
+        }
+        $stmt->close();
     } else {
-        echo json_encode(['success' => false, 'message' => 'Clear failed']);
+        echo json_encode(['success' => false, 'message' => 'Invalid action']);
     }
-} else {
-    echo json_encode(['success' => false, 'message' => 'Invalid action']);
+} catch (Throwable $e) {
+    echo json_encode(['success' => false, 'message' => $e->getMessage()]);
 }
 
-function calculateTotals($conn, $user_id) {
+function calculateTotals(mysqli $conn, int $user_id): float {
     $sql = "SELECT SUM(p.price * c.quantity) as total 
             FROM cart c 
             JOIN products p ON c.product_id = p.id 
@@ -91,6 +99,6 @@ function calculateTotals($conn, $user_id) {
     $stmt->bind_param("i", $user_id);
     $stmt->execute();
     $res = $stmt->get_result()->fetch_assoc();
-    return $res['total'] ?? 0;
+    $stmt->close();
+    return (float)($res['total'] ?? 0.0);
 }
-?>

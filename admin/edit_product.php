@@ -38,8 +38,8 @@ $ingredients = $product['ingredients'];
 $cat_id = $product['category_id'];
 $db_image_path = $product['image_url'];
 
-$w_val = floatval($product['weight']);
-$w_unit = str_replace($w_val, '', $product['weight']);
+$w_val = floatval($product['weight'] ?? 0);
+$w_unit = str_replace((string)$w_val, '', (string)($product['weight'] ?? ''));
 if(!$w_unit) $w_unit = 'g';
 
 // Handle Post

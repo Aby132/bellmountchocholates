@@ -24,9 +24,9 @@ $cartItems = [];
 $subtotal = 0;
 while ($row = $result->fetch_assoc()) {
     $cartItems[] = $row;
-    $subtotal += ($row['price'] * $row['quantity']);
+    $subtotal += ((float)$row['price'] * (int)$row['quantity']);
 }
-$shipping = ($subtotal > 500) ? 0 : 100;
+$shipping = 100; // Flat shipping - Free delivery removed
 $total = $subtotal + $shipping;
 $stmt->close();
 ?>
@@ -36,6 +36,7 @@ $stmt->close();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Your Cart | Bell Mount Chocolates</title>
+    <link rel="canonical" href="http://bellmountchocolates.in/cart.php" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -97,7 +98,7 @@ $stmt->close();
                                     <div class="col-9 col-md-4">
                                         <h5 class="text-white mb-1"><?php echo htmlspecialchars($item['name']); ?></h5>
                                         <small class="text-white-50 d-block mb-1 weight-val"><?php echo htmlspecialchars($item['weight']); ?></small>
-                                        <p class="text-gold mb-0">Rs. <?php echo number_format($item['price'], 2); ?></p>
+                                        <p class="text-gold mb-0">Rs. <?php echo number_format((float)($item['price'] ?? 0), 2); ?></p>
                                     </div>
                                     <div class="col-6 col-md-3 mt-3 mt-md-0 d-flex align-items-center gap-3">
                                         <button class="qty-btn" onclick="updateQty(<?php echo $item['cart_id']; ?>, -1)">-</button>
@@ -105,7 +106,7 @@ $stmt->close();
                                         <button class="qty-btn" onclick="updateQty(<?php echo $item['cart_id']; ?>, 1)">+</button>
                                     </div>
                                     <div class="col-6 col-md-3 mt-3 mt-md-0 text-end">
-                                        <p class="text-white fw-bold mb-2 item-total">Rs. <?php echo number_format($item['price'] * $item['quantity'], 2); ?></p>
+                                        <p class="text-white fw-bold mb-2 item-total">Rs. <?php echo number_format((float)($item['price'] * $item['quantity']), 2); ?></p>
                                         <button class="btn btn-link text-danger text-decoration-none p-0 small" onclick="removeItem(<?php echo $item['cart_id']; ?>)">Remove</button>
                                     </div>
                                 </div>
@@ -122,23 +123,17 @@ $stmt->close();
                             </div>
                             <div class="d-flex justify-content-between mb-2">
                                 <span class="text-white-50">Subtotal</span>
-                                <span class="text-white" id="subtotal">Rs. <?php echo number_format($subtotal, 2); ?></span>
+                                <span class="text-white" id="subtotal">Rs. <?php echo number_format((float)$subtotal, 2); ?></span>
                             </div>
                             <div class="d-flex justify-content-between mb-4">
                                 <span class="text-white-50">Shipping</span>
-                                <span class="text-gold" id="shipping-cost"><?php echo ($shipping == 0) ? 'Free' : 'Rs. ' . $shipping; ?></span>
-                            </div>
-                            
-                            <!-- Truck Icon Notice -->
-                            <div class="alert bg-success bg-opacity-10 border-0 text-white-50 small mb-4 d-flex align-items-center">
-                                <i class="bi bi-truck text-gold me-2 fs-5"></i>
-                                <span>Free shipping on orders above Rs. 500</span>
+                                <span class="text-gold" id="shipping-cost">Rs. <?php echo $shipping; ?></span>
                             </div>
 
                             <hr class="border-secondary border-opacity-50">
                             <div class="d-flex justify-content-between mb-4">
                                 <span class="text-white h5">Total</span>
-                                <span class="text-gold h4" id="total">Rs. <?php echo number_format($total, 2); ?></span>
+                                <span class="text-gold h4" id="total">Rs. <?php echo number_format((float)$total, 2); ?></span>
                             </div>
                             <button onclick="checkoutWhatsApp()" class="btn btn-custom btn--glow w-100 py-3 rounded-pill fw-bold"><i class="bi bi-whatsapp me-2"></i>Place Order on WhatsApp</button>
                         </div>
@@ -195,7 +190,7 @@ $stmt->close();
                     row.querySelector('.qty-val').innerText = data.new_quantity;
                     
                     document.getElementById('subtotal').innerText = 'Rs. ' + data.subtotal;
-                    document.getElementById('shipping-cost').innerText = (data.shipping == 0 || data.shipping == 'Free') ? 'Free' : 'Rs. ' + data.shipping;
+                    document.getElementById('shipping-cost').innerText = 'Rs. ' + data.shipping;
                     document.getElementById('total').innerText = 'Rs. ' + data.total;
                     
                     const priceEl = row.querySelector('.col-9 p');
@@ -238,7 +233,7 @@ $stmt->close();
                         if(data.success) {
                             document.querySelector(`.cart-item[data-id="${cartId}"]`).remove();
                             document.getElementById('subtotal').innerText = 'Rs. ' + data.subtotal;
-                            document.getElementById('shipping-cost').innerText = (data.shipping == 0 || data.shipping == 'Free') ? 'Free' : 'Rs. ' + data.shipping;
+                            document.getElementById('shipping-cost').innerText = 'Rs. ' + data.shipping;
                             document.getElementById('total').innerText = 'Rs. ' + data.total;
                             
                             Swal.fire({

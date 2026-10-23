@@ -9,8 +9,10 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
 }
 
 // Stats
-$userCount = $conn->query("SELECT COUNT(*) as c FROM users WHERE role='user'")->fetch_assoc()['c'];
-$productCount = $conn->query("SELECT COUNT(*) as c FROM products")->fetch_assoc()['c'];
+$uRes = $conn->query("SELECT COUNT(*) as c FROM users WHERE role='user'");
+$userCount = $uRes ? (int)($uRes->fetch_assoc()['c'] ?? 0) : 0;
+$pRes = $conn->query("SELECT COUNT(*) as c FROM products");
+$productCount = $pRes ? (int)($pRes->fetch_assoc()['c'] ?? 0) : 0;
 ?>
 <!DOCTYPE html>
 <html lang="en">

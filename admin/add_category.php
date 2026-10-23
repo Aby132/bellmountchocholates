@@ -11,8 +11,8 @@ $message = '';
 $messageType = '';
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $name = trim($_POST['name']);
-    $slug = strtolower(trim(preg_replace('/[^A-Za-z0-9-]+/', '-', $name))); // Auto-generate slug
+    $name = trim($_POST['name'] ?? '');
+    $slug = strtolower(trim(preg_replace('/[^A-Za-z0-9-]+/', '-', $name) ?? '')); // Auto-generate slug
 
     if (!empty($name)) {
         // Check duplicate

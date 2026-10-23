@@ -1,7 +1,9 @@
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 ob_start();
-require 'db_connection.php';
+require __DIR__ . '/db_connection.php';
 ob_clean();
 header('Content-Type: application/json');
 
@@ -10,26 +12,24 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
-$user_id = $_SESSION['user_id'];
-$action = $_POST['action'] ?? '';
+$user_id = (int)$_SESSION['user_id'];
+$action = $_GET['action'] ?? $_POST['action'] ?? '';
 
 if ($action === 'add' || $action === 'edit') {
-    $recipient = trim($_POST['recipient_name']);
-    $phone = trim($_POST['phone']);
-    $line1 = trim($_POST['address_line1']);
-    $line2 = trim($_POST['address_line2']);
-    $city = trim($_POST['city']);
-    $state = trim($_POST['state']);
-    $zip = trim($_POST['zip_code']);
-    $type = trim($_POST['type']);
+    $recipient = trim($_POST['recipient_name'] ?? '');
+    $phone = trim($_POST['phone'] ?? '');
+    $line1 = trim($_POST['address_line1'] ?? '');
+    $line2 = trim($_POST['address_line2'] ?? '');
+    $city = trim($_POST['city'] ?? '');
+    $state = trim($_POST['state'] ?? '');
+    $zip = trim($_POST['zip_code'] ?? '');
+    $type = trim($_POST['type'] ?? 'Home');
     $is_default = isset($_POST['is_default']) ? 1 : 0;
 
-    // Validation
     if (empty($recipient) || empty($phone) || empty($line1) || empty($city) || empty($state) || empty($zip)) {
         echo json_encode(['status' => 'error', 'message' => 'Please fill in all required fields.']);
         exit;
     }
-    // Phone validation (simple check for digits)
     if (!preg_match('/^[0-9]{10,15}$/', $phone)) {
         echo json_encode(['status' => 'error', 'message' => 'Please enter a valid phone number.']);
         exit;
@@ -38,11 +38,9 @@ if ($action === 'add' || $action === 'edit') {
 
 try {
     if ($action === 'add') {
-        // If set as default, unset previous default
         if ($is_default) {
             $conn->query("UPDATE user_addresses SET is_default = 0 WHERE user_id = $user_id");
         } else {
-            // If first address, force default
             $check = $conn->query("SELECT id FROM user_addresses WHERE user_id = $user_id");
             if ($check->num_rows == 0) $is_default = 1;
         }
@@ -53,14 +51,13 @@ try {
         if ($stmt->execute()) {
             echo json_encode(['status' => 'success', 'message' => 'Address added successfully!']);
         } else {
-            echo json_encode(['status' => 'error', 'message' => 'Database error: ' . $stmt->error]);
+            echo json_encode(['status' => 'error', 'message' => 'Database error']);
         }
         $stmt->close();
 
     } elseif ($action === 'edit') {
-        $addr_id = intval($_POST['address_id']);
+        $addr_id = intval($_POST['address_id'] ?? 0);
         
-        // Check ownership
         $check = $conn->query("SELECT id FROM user_addresses WHERE id = $addr_id AND user_id = $user_id");
         if ($check->num_rows == 0) {
             echo json_encode(['status' => 'error', 'message' => 'Address not found.']);
@@ -82,13 +79,12 @@ try {
         $stmt->close();
 
     } elseif ($action === 'delete') {
-        $addr_id = intval($_POST['address_id']);
+        $addr_id = intval($_POST['address_id'] ?? 0);
         
         $stmt = $conn->prepare("DELETE FROM user_addresses WHERE id = ? AND user_id = ?");
         $stmt->bind_param("ii", $addr_id, $user_id);
         
         if ($stmt->execute()) {
-            // If deleted was default, make another one default
             $check = $conn->query("SELECT id FROM user_addresses WHERE user_id = $user_id AND is_default = 1");
             if ($check->num_rows == 0) {
                  $conn->query("UPDATE user_addresses SET is_default = 1 WHERE user_id = $user_id LIMIT 1");
@@ -113,7 +109,7 @@ try {
         exit;
 
     } elseif ($action === 'set_default') {
-        $addr_id = intval($_POST['address_id']);
+        $addr_id = intval($_POST['address_id'] ?? 0);
         
         $conn->query("UPDATE user_addresses SET is_default = 0 WHERE user_id = $user_id");
         $stmt = $conn->prepare("UPDATE user_addresses SET is_default = 1 WHERE id = ? AND user_id = ?");
@@ -127,7 +123,7 @@ try {
         $stmt->close();
 
     } elseif ($action === 'get_address') {
-        $addr_id = intval($_GET['id']);
+        $addr_id = intval($_GET['id'] ?? $_POST['address_id'] ?? 0);
         $stmt = $conn->prepare("SELECT * FROM user_addresses WHERE id = ? AND user_id = ?");
         $stmt->bind_param("ii", $addr_id, $user_id);
         $stmt->execute();
@@ -138,9 +134,10 @@ try {
             echo json_encode(['status' => 'error', 'message' => 'Not found']);
         }
         $stmt->close();
+    } else {
+        echo json_encode(['status' => 'error', 'message' => 'Invalid action']);
     }
 
-} catch (Exception $e) {
+} catch (Throwable $e) {
     echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
 }
-?>

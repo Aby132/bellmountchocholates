@@ -39,8 +39,8 @@ $user = $res->fetch_assoc();
                         <div class="mb-4 position-relative">
                             <i class="bi bi-person-circle display-1 text-gold" style="filter: drop-shadow(0 0 15px rgba(212, 175, 55, 0.3));"></i>
                         </div>
-                        <h3 class="text-white mb-2"><?php echo htmlspecialchars($user['full_name']); ?></h3>
-                        <p class="text-white-50 mb-4"><?php echo htmlspecialchars($user['email']); ?></p>
+                        <h3 class="text-white mb-2"><?php echo htmlspecialchars((string)($user['full_name'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></h3>
+                        <p class="text-white-50 mb-4"><?php echo htmlspecialchars((string)($user['email'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></p>
                         <div class="border-top border-secondary border-opacity-25 pt-4">
                             <p class="small text-gold text-uppercase letter-spacing-2 mb-0">Valued Member</p>
                         </div>
@@ -58,7 +58,7 @@ $user = $res->fetch_assoc();
                         <div class="mb-4">
                             <label class="text-gold small text-uppercase letter-spacing-2 mb-2">1. Verify Identity</label>
                             <div class="d-flex gap-3 align-items-center">
-                                <input type="text" class="form-control input-premium text-center" value="<?php echo htmlspecialchars($user['email']); ?>" disabled style="border: none; background: rgba(255,255,255,0.05); border-radius: 5px;">
+                                <input type="text" class="form-control input-premium text-center" value="<?php echo htmlspecialchars((string)($user['email'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>" disabled style="border: none; background: rgba(255,255,255,0.05); border-radius: 5px;">
                                 <button class="btn btn-outline-warning text-nowrap px-4" id="sendOtpPassBtn" onclick="sendOtp('pass')">Send OTP</button>
                             </div>
                             <small class="text-white-50 mt-2 d-block">We will send a 6-digit code to your registered email.</small>
@@ -143,7 +143,7 @@ $user = $res->fetch_assoc();
                                 <div class="mb-4">
                                     <label class="text-danger small text-uppercase letter-spacing-2 mb-2">Verify Identity</label>
                                     <div class="d-flex gap-3">
-                                        <input type="text" class="form-control bg-transparent text-white border-danger border-opacity-50" value="<?php echo htmlspecialchars($user['email']); ?>" disabled>
+                                        <input type="text" class="form-control bg-transparent text-white border-danger border-opacity-50" value="<?php echo htmlspecialchars((string)($user['email'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>" disabled>
                                         <button class="btn btn-danger px-4" id="sendOtpDelBtn" onclick="sendOtp('del')">Send OTP</button>
                                     </div>
                                 </div>
